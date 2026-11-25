@@ -249,7 +249,7 @@
                 }
 
                 if (page === 'notif.html') {
-                    if (!window.notifBoxJs1 || typeof window.notifBoxJs1.init !== 'function') {
+                    if (typeof window.loadNotifications !== 'function') {
                         console.error('Notification list could not be initialized.');
                         content.html(
                             '<section class="library-error" role="alert">' +
@@ -259,7 +259,7 @@
                         );
                         return;
                     }
-                    window.notifBoxJs1.init();
+                    window.loadNotifications('all');
                 }
 
                 var offcanvas = document.getElementById('offcanvasExample');

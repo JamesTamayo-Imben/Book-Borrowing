@@ -71,7 +71,15 @@ The import files are deliberately separate:
   /opt/lampp/bin/mysql -u root borrowing_system < book-catalog-update.sql
   ```
 
-The migration does not remove existing records. It clears the old sample publication dates rather than guessing which edition the cover represents; an administrator can enter a verified date in **Books → Manage catalog**. Book records with borrowing or return history cannot be deleted, preserving circulation records.
+- [`notification-read-migration.sql`](./notification-read-migration.sql) adds the notification read state required by unread counts and the student **Mark as read** action. Run it once against an existing database after deploying the update:
+
+  ```bash
+  /opt/lampp/bin/mysql -u root borrowing_system < notification-read-migration.sql
+  ```
+
+  Fresh databases already include this column in `schema.sql`; do not run the migration on a fresh database or more than once.
+
+The book catalog update does not remove existing records. It clears the old sample publication dates rather than guessing which edition the cover represents; an administrator can enter a verified date in **Books → Manage catalog**. Book records with borrowing or return history cannot be deleted, preserving circulation records.
 
 For a MySQL command-line setup with XAMPP's default empty root password:
 
@@ -91,7 +99,8 @@ The sample book covers refer to the images already in `book-image/`. Student cat
 | `logIn.html`, `dashboard*.html` | Sign-in and dashboard pages |
 | `*.php` | Authentication, registration, book, borrowing, return, and data endpoints |
 | `dashboardOverview.php`, `catalog.php` | Authenticated dashboard summaries and live catalog data |
-| `notificationCount.php` | Session-scoped student notification total |
+| `notificationCount.php` | Session-scoped unread student notification count |
+| `notificationRead.php`, `notifDelete.php` | Student-scoped notification read and delete actions |
 | `manageBooks.html`, `manageBooks.php`, `scripts/manageBooks.js` | Administrator-only catalog CRUD and validation |
 | `scripts/dashboard-data.js`, `scripts/navigation.js` | Dashboard rendering and role-aware navigation |
 | `includes/api.php` | Shared handlers used by the category-specific book, stock, student, and borrowing endpoints |

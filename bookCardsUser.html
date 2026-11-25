@@ -159,14 +159,13 @@
         console.log("Server response:", res); 
 
         if (res.isSuccess) {
-          $("#borrow-msg-" + bookID).html(`
-          <div class="alert alert-success alert-dismissible show" role="alert" id="alert-${bookID}">
-              <strong>${res.msg}</strong>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          `);
-          //window.reloadBooks();
-          $("#form-borrow-" + bookID)[0].reset(); //<div class="alert alert-success">${res.msg}</div>
+          $("#form-borrow-" + bookID)[0].reset();
+          if (typeof window.markBookAsBorrowed === "function") {
+            window.markBookAsBorrowed(bookID, "Already borrowed. " + res.msg);
+          }
+          window.dispatchEvent(new CustomEvent("book:borrowed", { detail: { bookID: bookID } }));
+          window.dispatchEvent(new CustomEvent("notifications:changed"));
+          window.dispatchEvent(new CustomEvent("notifications:refresh"));
         } else {
           $("#borrow-msg-" + bookID).html(`
           <div class="alert alert-danger alert-dismissible show" role="alert" id="alert-${bookID}">

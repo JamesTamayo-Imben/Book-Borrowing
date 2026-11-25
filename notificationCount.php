@@ -13,7 +13,9 @@ require_once __DIR__ . '/dbconn.php';
 
 try {
     $statement = $config->conn->prepare(
-        'SELECT COUNT(*) AS notificationCount FROM notification WHERE studentID = ?'
+        'SELECT COUNT(*) AS notificationCount
+         FROM notification
+         WHERE studentID = ? AND isRead = 0'
     );
     $statement->bind_param('s', $_SESSION['studentID']);
     $statement->execute();

@@ -1,76 +1,49 @@
 'use strict';
 
-var loadNotificationTab = function(page, initialize) {
-    var container = $('#notif-types');
-    container
-        .attr('aria-busy', 'true')
-        .html('<p class="notification-results-state">Loading notifications...</p>');
+(function () {
+    var tabs = {
+        'notif-all': { filter: 'all', page: 'notif-all.html' },
+        'notif-warning': { filter: 'warning', page: 'notif-warning.html' },
+        'notif-return': { filter: 'return', page: 'notif-return.html' },
+        'notif-borrow': { filter: 'borrow', page: 'notif-borrow.html' }
+    };
 
-    $.get(page)
-        .done(function(data) {
-            container.html(data).attr('aria-busy', 'false');
-            $('#viewstitle').empty();
-
-            if (typeof initialize !== 'function') {
-                console.error('Notification filter has no initializer:', page);
-                container.html(
-                    '<p class="notification-results-state notification-results-state--error" role="alert">' +
-                    'This notification filter could not be initialized. Refresh and try again.' +
-                    '</p>'
-                );
+    $(document)
+        .off('click.notificationTabs', '.notifications-page .nav-link')
+        .on('click.notificationTabs', '.notifications-page .nav-link', function () {
+            var tab = tabs[this.id];
+            if (!tab) {
                 return;
             }
 
-            if (initialize() === false) {
-                container.html(
-                    '<p class="notification-results-state notification-results-state--error" role="alert">' +
-                    'This notification filter could not be initialized. Refresh and try again.' +
-                    '</p>'
-                );
-            }
-        })
-        .fail(function(xhr, status, error) {
-            console.error('Notification filter request failed:', page, error);
-            container
-                .attr('aria-busy', 'false')
-                .html(
-                    '<p class="notification-results-state notification-results-state--error" role="alert">' +
-                    'This notification filter could not be loaded. Refresh and try again.' +
-                    '</p>'
-                );
+            $('.notifications-page .nav-link')
+                .removeClass('active')
+                .attr('aria-pressed', 'false');
+            $(this).addClass('active').attr('aria-pressed', 'true');
+
+            var container = document.getElementById('notif-types');
+            container.setAttribute('aria-busy', 'true');
+            container.innerHTML = '<p class="notification-results-state" role="status">Loading notifications…</p>';
+
+            fetch(tab.page, { credentials: 'same-origin' })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Unable to load notification filter (' + response.status + ').');
+                    }
+                    return response.text();
+                })
+                .then(function (markup) {
+                    container.innerHTML = markup;
+                    container.setAttribute('aria-busy', 'false');
+                    window.loadNotifications(tab.filter);
+                })
+                .catch(function (error) {
+                    console.error('Notification filter request failed:', error);
+                    container.setAttribute('aria-busy', 'false');
+                    container.innerHTML =
+                        '<p class="notification-results-state notification-results-state--error" role="alert">' +
+                        'This notification filter could not be loaded. Refresh to try again.' +
+                        '</p>';
+                });
         });
-};
-
-var initializeNotificationList = function(name) {
-    var list = window[name];
-    if (!list || typeof list.init !== 'function') {
-        console.error('Notification list component could not be initialized:', name);
-        return false;
-    }
-    list.init();
-    return true;
-};
-
-$('#notif-all').on('click', function() {
-    loadNotificationTab('notif-all.html', function() {
-        return initializeNotificationList('notifBoxJs1');
-    });
-});
-
-$('#notif-warning').on('click', function() {
-    loadNotificationTab('notif-warning.html', function() {
-        return initializeNotificationList('notifBoxJs2');
-    });
-});
-
-$('#notif-return').on('click', function() {
-    loadNotificationTab('notif-return.html', function() {
-        return initializeNotificationList('notifBoxJs3');
-    });
-});
-
-$('#notif-borrow').on('click', function() {
-    loadNotificationTab('notif-borrow.html', function() {
-        return initializeNotificationList('notifBoxJs4');
-    });
-});
+}());

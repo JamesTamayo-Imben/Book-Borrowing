@@ -16,6 +16,46 @@ var escapeBookFields = function(book) {
     return safeBook;
 };
 
+var markBookAsBorrowed = function(bookID, message, decrementStock) {
+    var card = document.getElementById('borrow-this-' + bookID);
+    if (!card || card.classList.contains('is-borrowed')) {
+        return;
+    }
+
+    card.classList.add('is-borrowed');
+    var borrowControl = card.querySelector('.labas-hover');
+    if (borrowControl) {
+        borrowControl.remove();
+    }
+
+    var coverButton = card.querySelector('.book-cover-button');
+    if (coverButton) {
+        coverButton.disabled = true;
+        coverButton.setAttribute('aria-label', 'Already borrowed: cover of ' +
+            (card.querySelector('.borrow-card h4') || {}).textContent);
+    }
+
+    var stock = card.querySelector('.borrow-card h6:nth-of-type(3) strong');
+    if (stock && decrementStock !== false) {
+        stock.textContent = String(Math.max(0, (Number(stock.textContent) || 0) - 1));
+    }
+
+    var status = document.createElement('p');
+    status.className = 'book-borrowed-state';
+    status.setAttribute('role', 'status');
+    status.textContent = message || 'Already borrowed';
+    card.appendChild(status);
+};
+
+window.markBookAsBorrowed = markBookAsBorrowed;
+
+var appendBookCard = function(container, book, createCard) {
+    container.append(createCard(escapeBookFields(book)));
+    if (Number(book.isBorrowed) === 1) {
+        markBookAsBorrowed(book.bookID, 'Already borrowed', false);
+    }
+};
+
 var bookCardInfo1 = function() {
   "use strict";
 
@@ -95,7 +135,7 @@ var bookCardInfo1 = function() {
 
               if (books && books.length > 0) {
                   books.forEach(function(book) {
-                      container.append(createCard1(escapeBookFields(book)));
+                      appendBookCard(container, book, createCard1);
                   });
               } else {
                   container.html("<p>No books available.</p>");
@@ -196,7 +236,7 @@ var bookCardInfo2 = function() {
 
               if (books && books.length > 0) {
                   books.forEach(function(book) {
-                      container.append(createCard2(escapeBookFields(book)));
+                      appendBookCard(container, book, createCard2);
                   });
               } else {
                   container.html("<p>No books available.</p>");
@@ -296,7 +336,7 @@ var bookCardInfo3 = function() {
 
               if (books && books.length > 0) {
                   books.forEach(function(book) {
-                      container.append(createCard3(escapeBookFields(book)));
+                      appendBookCard(container, book, createCard3);
                   });
               } else {
                   container.html("<p>No books available.</p>");
@@ -404,7 +444,7 @@ var bookCardInfo4 = function() {
 
               if (books && books.length > 0) {
                   books.forEach(function(book) {
-                      container.append(createCard4(escapeBookFields(book)));
+                      appendBookCard(container, book, createCard4);
                   });
               } else {
                   container.html("<p>No books available.</p>");
@@ -505,7 +545,7 @@ var bookCardInfo5 = function() {
 
               if (books && books.length > 0) {
                   books.forEach(function(book) {
-                      container.append(createCard5(escapeBookFields(book)));
+                      appendBookCard(container, book, createCard5);
                   });
               } else {
                   container.html("<p>No books available.</p>");

@@ -149,10 +149,16 @@
             var heading = document.createElement('span');
             var authorLine = document.createElement('span');
             var availabilityLine = document.createElement('span');
+            var isBorrowed = Number(book.isBorrowed) === 1;
 
             card.type = 'button';
             card.className = 'library-book library-book-trigger';
             card.setAttribute('aria-label', 'View details for ' + title);
+            if (isBorrowed) {
+                card.disabled = true;
+                card.classList.add('is-borrowed');
+                card.setAttribute('aria-label', title + ' is already borrowed');
+            }
             image.src = cover;
             image.alt = 'Cover of ' + title;
             image.loading = 'lazy';
@@ -162,12 +168,14 @@
             authorLine.className = 'library-book-author';
             authorLine.textContent = author;
             availabilityLine.className = 'library-book-availability';
-            availabilityLine.textContent = status;
+            availabilityLine.textContent = isBorrowed ? 'Already borrowed' : status;
             copy.append(heading, authorLine, availabilityLine);
             card.append(image, copy);
-            card.addEventListener('click', function () {
-                fillBookDetails(book);
-            });
+            if (!isBorrowed) {
+                card.addEventListener('click', function () {
+                    fillBookDetails(book);
+                });
+            }
             container.append(card);
 
             image.addEventListener('error', function () {
@@ -195,6 +203,7 @@
             });
     };
 
+    var previousNotificationCount;
     var loadNotificationCount = function () {
         var badges = document.querySelectorAll('[data-notification-count]');
         if (!badges.length) {
@@ -218,6 +227,10 @@
                     badge.setAttribute('aria-label', count + (count === 1 ? ' notification' : ' notifications'));
                     badge.hidden = count === 0;
                 });
+                if (previousNotificationCount !== undefined && previousNotificationCount !== count) {
+                    window.dispatchEvent(new CustomEvent('notifications:refresh'));
+                }
+                previousNotificationCount = count;
             })
             .catch(function (error) {
                 console.error('Notification count request failed:', error);
@@ -337,5 +350,24 @@
         if (catalog) {
             loadCatalog(catalog);
         }
+
+        if (document.querySelector('[data-notification-count]')) {
+            window.setInterval(function () {
+                if (!document.hidden) {
+                    loadNotificationCount();
+                }
+            }, 15000);
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    loadNotificationCount();
+                }
+            });
+        }
+
+        window.addEventListener('book:borrowed', function () {
+            if (catalog) {
+                loadCatalog(catalog);
+            }
+        });
     });
 }());

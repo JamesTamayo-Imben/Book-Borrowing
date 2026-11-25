@@ -30,18 +30,3 @@
         </div>
     </section>
 </section>
-
-<script>
-    document.querySelectorAll('.notifications-page .nav-link').forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            document.querySelectorAll('.notifications-page .nav-link').forEach(function (item) {
-                item.classList.remove('active');
-                item.setAttribute('aria-pressed', 'false');
-            });
-            this.classList.add('active');
-            this.setAttribute('aria-pressed', 'true');
-        });
-    });
-</script>
-<script src="scripts/notifBoxAll.js"></script>
-<script src="scripts/notifNavs.js"></script>

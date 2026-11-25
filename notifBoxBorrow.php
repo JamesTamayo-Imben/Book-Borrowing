@@ -59,7 +59,7 @@ if (!isset($_SESSION['studentID'])) {
 $notifStudentID = $_SESSION['studentID'];
 
 // Prepare and execute the notification query
-$notifQuery = "SELECT notificationID, notificationType, notificationMessage, notificationDate, notificationColor FROM notification WHERE notificationType = 'BORROW' AND studentID = ?";
+$notifQuery = "SELECT notificationID, notificationType, notificationMessage, notificationDate, notificationColor, isRead FROM notification WHERE notificationType = 'BORROW' AND studentID = ? ORDER BY notificationDate DESC, notificationID DESC";
 $notifQueryStmt = $conn->prepare($notifQuery);
 
 if (!$notifQueryStmt) {
@@ -88,4 +88,3 @@ $conn->close();
 echo json_encode(['value' => $notifs]);
 
 ?>
-

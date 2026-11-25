@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS notification (
     bookID VARCHAR(50) NULL,
     studentID VARCHAR(50) NOT NULL,
     notificationColor VARCHAR(30) NULL,
+    isRead TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_notification_studentID (studentID)
 ) ENGINE=InnoDB;
 

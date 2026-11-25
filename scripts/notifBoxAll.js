@@ -1,353 +1,163 @@
-var failNotificationList = function(containerSelector, error) {
-    console.error('Notification request failed:', error);
-    $(containerSelector)
-        .attr('aria-busy', 'false')
-        .html(
-            '<p class="notification-results-state notification-results-state--error" role="alert">' +
-            'Notifications could not be loaded. Refresh and try again.' +
-            '</p>'
-        );
-};
-
-var showNotificationLoading = function(containerSelector) {
-    $(containerSelector)
-        .attr('aria-busy', 'true')
-        .html('<p class="notification-results-state">Loading notifications...</p>');
-};
-
-var notifBoxJs1 = function() {
-    "use strict";
-  
-    var createNotifBox = function(notif) {
-        return `
-        <article class="notification-card">
-            <div class="notification-card-content">
-                <div class="notification-card-heading">
-                    <h2 class="notification-title">${notif.notificationType}</h2>
-                    <time class="notification-date">${notif.notificationDate}</time>
-                </div>
-                <p class="notification-message">${notif.notificationMessage}</p>
-            </div>
-            <button class="notif-remove notification-delete" type="button" data-id="${notif.notificationID}" aria-label="Delete notification">
-                <i class="bi bi-trash3" aria-hidden="true"></i>
-            </button>
-        </article>
-        `;
+$(document).ready(function () {
+    const filterConfigs = {
+        all: { url: 'notifBoxAll.php', selector: '#notif-box-all' },
+        warning: { url: 'notifBoxWarning.php', selector: '#notif-box-warning' },
+        return: { url: 'notifBoxReturn.php', selector: '#notif-box-return' },
+        borrow: { url: 'notifBoxBorrow.php', selector: '#notif-box-borrow' }
     };
+    let activeFilter = 'all';
 
-    var loadNotifAll = function() {
-        showNotificationLoading('#notif-box-all');
-        $.ajax({
-            url: "notifBoxAll.php",
-            method: "GET",
-            dataType: "json",
-            success: function(response) {
-                var notifs = response.value; 
-                var container = $('#notif-box-all');
-                container.attr('aria-busy', 'false').empty();
-  
-                if (notifs && notifs.length > 0) {
-                    notifs.forEach(function(notif) {
-                        container.append(createNotifBox(notif));
-                    });
-                } else {
-                    container.html('<p class="notification-results-state">No notifications in this filter.</p>');
-                }
-
-                // Add delete button event listener
-                $('.notif-remove').on('click', function() {
-                    var notificationID = $(this).data('id');
-                    deleteNotification(notificationID);
-                });
-            },
-            error: function(xhr, status, error) {
-                failNotificationList('#notif-box-all', error);
-            }
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (character) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[character];
         });
-    };
+    }
 
-    var deleteNotification = function(notificationID) {
-        $.ajax({
-            url: "notifDelete.php",
-            method: "POST",
-            data: { id: notificationID },
-            success: function(response) {
-                if (response.success) {
-                    window.dispatchEvent(new CustomEvent('notifications:changed'));
-                   // alert("Notification deleted successfully.");
-                    loadNotifAll(); // Reload notifications
-                } else {
-                    alert("Failed to delete notification.");
-                }
-            },
-            error: function() {
-                alert("Error while deleting notification.");
-            }
-        });
-    };
-
-    return {
-        init: function() {
-            loadNotifAll(); 
-        }
-    };
-}();
-
-
-
-  var notifBoxJs2 = function() {
-    "use strict";
-  
-  
-    var createNotifBox = function(notif) {
+    function renderNotification(notification) {
+        const isRead = Number(notification.isRead) === 1;
+        const color = /^#[0-9a-f]{3,8}$/i.test(notification.notificationColor || '')
+            ? notification.notificationColor
+            : '#64748b';
+        const id = Number(notification.notificationID);
+        const message = escapeHtml(notification.notificationMessage);
+        const type = escapeHtml(notification.notificationType);
+        const date = escapeHtml(notification.notificationDate);
 
         return `
-  <!-- Notification-->
-        <article class="notification-card">
-            <div class="notification-card-content">
-                <div class="notification-card-heading">
-                    <h2 class="notification-title">${notif.notificationType}</h2>
-                    <time class="notification-date">${notif.notificationDate}</time>
+            <article class="notification-card${isRead ? ' is-read' : ' is-unread'}" data-notification-id="${id}" style="--notification-color:${color}">
+                <div class="notification-card__indicator" aria-hidden="true"></div>
+                <div class="notification-card__content">
+                    <div class="notification-card__heading">
+                        <h3>${type}</h3>
+                        <time>${date}</time>
+                    </div>
+                    <p>${message}</p>
+                    <div class="notification-card__actions">
+                        ${isRead ? '<span class="notification-card__read-label">Read</span>' : '<button type="button" class="notification-action notification-mark-read">Mark as read</button>'}
+                        <button type="button" class="notification-action notification-delete">Delete</button>
+                        <span class="notification-card__error" role="status"></span>
+                    </div>
                 </div>
-                <p class="notification-message">${notif.notificationMessage}</p>
-            </div>
-            <button class="notif-remove notification-delete" type="button" data-id="${notif.notificationID}" aria-label="Delete notification">
-                <i class="bi bi-trash3" aria-hidden="true"></i>
-            </button>
-        </article>
-        `;
-    };
-// notificationType, notificationMessage, notificationDate
+            </article>`;
+    }
 
-    var loadNotifWarning = function() {
-        showNotificationLoading('#notif-box-warning');
+    function loadNotifications(filter) {
+        const config = filterConfigs[filter] || filterConfigs.all;
+        activeFilter = filterConfigs[filter] ? filter : 'all';
+        const $target = $(config.selector);
+        if (!$target.length) {
+            return;
+        }
+
+        $target.attr('aria-busy', 'true');
+        $target.html('<p class="notification-list__status" role="status">Loading notifications…</p>');
         $.ajax({
-            url: "notifBoxWarning.php",
-            method: "GET",
-            dataType: "json",
-            success: function(response) {
-                var notifs = response.value; 
-                var container = $('#notif-box-warning');
-                container.attr('aria-busy', 'false').empty();
-  
-                if (notifs && notifs.length > 0) {
-                    notifs.forEach(function(notif) {
-                        container.append(createNotifBox(notif));
-                    });
-                } else {
-                    container.html('<p class="notification-results-state">No notifications in this filter.</p>');
-                }
-
-                // Add delete button event listener
-                $('.notif-remove').on('click', function() {
-                    var notificationID = $(this).data('id');
-                    deleteNotification(notificationID);
-                });
-  
-            },
-            error: function(xhr, status, error) {
-                failNotificationList('#notif-box-warning', error);
+            url: config.url,
+            method: 'GET',
+            dataType: 'json'
+        }).done(function (notifications) {
+            const records = notifications && notifications.value;
+            if (!Array.isArray(records)) {
+                $target.html('<p class="notification-list__status" role="alert">Could not load notifications.</p>');
+                $target.attr('aria-busy', 'false');
+                return;
             }
-        });
-    };
 
-
-    var deleteNotification = function(notificationID) {
-        $.ajax({
-            url: "notifDelete.php",
-            method: "POST",
-            data: { id: notificationID },
-            success: function(response) {
-                if (response.success) {
-                   window.dispatchEvent(new CustomEvent('notifications:changed'));
-                   // alert("Notification deleted successfully.");
-                   loadNotifWarning(); // Reload notifications
-                } else {
-                    alert("Failed to delete notification.");
-                }
-            },
-            error: function() {
-                alert("Error while deleting notification.");
+            if (records.length === 0) {
+                $target.html('<p class="notification-list__status">You have no notifications in this category.</p>');
+                $target.attr('aria-busy', 'false');
+                return;
             }
+
+            $target.html(records.map(renderNotification).join(''));
+            $target.attr('aria-busy', 'false');
+        }).fail(function () {
+            $target.html('<p class="notification-list__status" role="alert">Could not load notifications. Please try again.</p>');
+            $target.attr('aria-busy', 'false');
         });
-    };
-  
-    return {
-        init: function() {
-            loadNotifWarning(); 
-        }
-    };
-  }();
+    }
 
+    function refreshCurrentList() {
+        loadNotifications(activeFilter);
+    }
 
+    window.refreshNotifications = refreshCurrentList;
 
-  var notifBoxJs3 = function() {
-    "use strict";
-  
-  
-    var createNotifBox = function(notif) {
+    $(document).on('click', '.notification-mark-read', function () {
+        const $button = $(this);
+        const $card = $button.closest('.notification-card');
+        $button.prop('disabled', true).text('Saving…');
+        $card.find('.notification-card__error').text('');
 
-        return `
-  <!-- Notification-->
-        <article class="notification-card">
-            <div class="notification-card-content">
-                <div class="notification-card-heading">
-                    <h2 class="notification-title">${notif.notificationType}</h2>
-                    <time class="notification-date">${notif.notificationDate}</time>
-                </div>
-                <p class="notification-message">${notif.notificationMessage}</p>
-            </div>
-            <button class="notif-remove notification-delete" type="button" data-id="${notif.notificationID}" aria-label="Delete notification">
-                <i class="bi bi-trash3" aria-hidden="true"></i>
-            </button>
-        </article>
-        `;
-    };
-// notificationType, notificationMessage, notificationDate
-
-    var loadNotifReturn = function() {
-        showNotificationLoading('#notif-box-return');
         $.ajax({
-            url: "notifBoxReturn.php",
-            method: "GET",
-            dataType: "json",
-            success: function(response) {
-                var notifs = response.value; 
-                var container = $('#notif-box-return');
-                container.attr('aria-busy', 'false').empty();
-  
-                if (notifs && notifs.length > 0) {
-                    notifs.forEach(function(notif) {
-                        container.append(createNotifBox(notif));
-                    });
-                } else {
-                    container.html('<p class="notification-results-state">No notifications in this filter.</p>');
-                }
-    // Add delete button event listener
-    $('.notif-remove').on('click', function() {
-        var notificationID = $(this).data('id');
-        deleteNotification(notificationID);
+            url: 'notificationRead.php',
+            method: 'POST',
+            dataType: 'json',
+            data: { id: $card.data('notification-id') }
+        }).done(function (response) {
+            if (!response || response.success !== true) {
+                $button.prop('disabled', false).text('Mark as read');
+                $card.find('.notification-card__error').text(
+                    response && response.error ? response.error : 'Could not update this notification.'
+                );
+                return;
+            }
+            $card.removeClass('is-unread').addClass('is-read');
+            $button.replaceWith('<span class="notification-card__read-label">Read</span>');
+            window.dispatchEvent(new CustomEvent('notifications:changed'));
+        }).fail(function (xhr) {
+            $button.prop('disabled', false).text('Mark as read');
+            const response = xhr.responseJSON;
+            $card.find('.notification-card__error').text(
+                response && response.error ? response.error : 'Could not update this notification. Please try again.'
+            );
+        });
     });
 
-    },
-    error: function(xhr, status, error) {
-    failNotificationList('#notif-box-return', error);
-    }
-    });
-    };
+    $(document).on('click', '.notification-delete', function () {
+        const $button = $(this);
+        const $card = $button.closest('.notification-card');
+        $button.prop('disabled', true).text('Deleting…');
+        $card.find('.notification-card__error').text('');
 
-
-    var deleteNotification = function(notificationID) {
-    $.ajax({
-    url: "notifDelete.php",
-    method: "POST",
-    data: { id: notificationID },
-    success: function(response) {
-    if (response.success) {
-    window.dispatchEvent(new CustomEvent('notifications:changed'));
-    // alert("Notification deleted successfully.");
-    loadNotifReturn(); // Reload notifications
-    } else {
-        alert("Failed to delete notification.");
-    }
-    },
-    error: function() {
-    alert("Error while deleting notification.");
-    }
-    });
-    };
-    return {
-        init: function() {
-            loadNotifReturn(); 
-        }
-    };
-  }();
-
-
-
-
-  var notifBoxJs4 = function() {
-    "use strict";
-  
-  
-    var createNotifBox = function(notif) {
-
-        return `
-  <!-- Notification-->
-        <article class="notification-card">
-            <div class="notification-card-content">
-                <div class="notification-card-heading">
-                    <h2 class="notification-title">${notif.notificationType}</h2>
-                    <time class="notification-date">${notif.notificationDate}</time>
-                </div>
-                <p class="notification-message">${notif.notificationMessage}</p>
-            </div>
-            <button class="notif-remove notification-delete" type="button" data-id="${notif.notificationID}" aria-label="Delete notification">
-                <i class="bi bi-trash3" aria-hidden="true"></i>
-            </button>
-        </article>
-        `;
-    };
-// notificationType, notificationMessage, notificationDate
-
-    var loadNotifBorrow = function() {
-        showNotificationLoading('#notif-box-borrow');
         $.ajax({
-            url: "notifBoxBorrow.php",
-            method: "GET",
-            dataType: "json",
-            success: function(response) {
-                var notifs = response.value; 
-                var container = $('#notif-box-borrow');
-                container.attr('aria-busy', 'false').empty();
-  
-                if (notifs && notifs.length > 0) {
-                    notifs.forEach(function(notif) {
-                        container.append(createNotifBox(notif));
-                        console.log("dito");
-                    });
-                    
-                } else {
-                    container.html('<p class="notification-results-state">No notifications in this filter.</p>');
-                }
-  
-         // Add delete button event listener
-    $('.notif-remove').on('click', function() {
-        var notificationID = $(this).data('id');
-        deleteNotification(notificationID);
+            url: 'notifDelete.php',
+            method: 'POST',
+            dataType: 'json',
+            data: { id: $card.data('notification-id') }
+        }).done(function (response) {
+            if (!response || response.success !== true) {
+                $button.prop('disabled', false).text('Delete');
+                $card.find('.notification-card__error').text(
+                    response && response.error ? response.error : 'Could not delete this notification.'
+                );
+                return;
+            }
+            const $list = $card.parent();
+            $card.remove();
+            if (!$list.children('.notification-card').length) {
+                $list.html('<p class="notification-list__status">You have no notifications in this category.</p>');
+            }
+            window.dispatchEvent(new CustomEvent('notifications:changed'));
+        }).fail(function (xhr) {
+            $button.prop('disabled', false).text('Delete');
+            const response = xhr.responseJSON;
+            $card.find('.notification-card__error').text(
+                response && response.error ? response.error : 'Could not delete this notification. Please try again.'
+            );
+        });
     });
 
-    },
-    error: function(xhr, status, error) {
-    failNotificationList('#notif-box-borrow', error);
-    }
-    });
-    };
+    window.addEventListener('notifications:refresh', refreshCurrentList);
+    window.loadNotifications = loadNotifications;
 
-
-    var deleteNotification = function(notificationID) {
-    $.ajax({
-    url: "notifDelete.php",
-    method: "POST",
-    data: { id: notificationID },
-    success: function(response) {
-    if (response.success) {
-    window.dispatchEvent(new CustomEvent('notifications:changed'));
-    // alert("Notification deleted successfully.");
-    loadNotifBorrow(); // Reload notifications
-    } else {
-        alert("Failed to delete notification.");
+    if ($(filterConfigs.all.selector).length) {
+        loadNotifications('all');
     }
-    },
-    error: function() {
-    alert("Error while deleting notification.");
-    }
-    });
-    };
-  
-    return {
-        init: function() {
-            loadNotifBorrow(); 
-        }
-    };
-  }();
+});

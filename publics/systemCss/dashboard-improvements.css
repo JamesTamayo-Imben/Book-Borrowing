@@ -472,6 +472,19 @@ textarea:focus-visible {
     box-shadow: 0 5px 16px rgba(26, 34, 27, 0.1);
 }
 
+.library-book-trigger:disabled,
+.library-book-trigger:disabled:hover {
+    border-color: var(--library-border);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.82;
+}
+
+.library-book.is-borrowed .library-book-availability {
+    color: var(--library-secondary);
+    font-weight: 700;
+}
+
 .library-book img {
     display: block;
     width: 100%;
@@ -1893,6 +1906,130 @@ nav.library-management-pagination {
     background: var(--library-surface);
 }
 
+.notification-card.is-unread {
+    border-left-color: var(--notification-color, var(--library-accent));
+    background: var(--library-surface-raised);
+}
+
+.notification-card.is-read {
+    border-left-color: var(--library-border);
+}
+
+.notification-card.is-read .notification-card__indicator {
+    background: var(--library-border);
+}
+
+.notification-card__indicator {
+    width: 3px;
+    min-height: 100%;
+    flex: 0 0 3px;
+    align-self: stretch;
+    border-radius: 3px;
+    background: var(--notification-color, var(--library-accent));
+}
+
+.notification-card__content {
+    min-width: 0;
+    flex: 1;
+}
+
+.notification-card__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.notification-card__heading h3 {
+    margin: 0;
+    color: var(--library-ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.notification-card__heading time {
+    flex: 0 0 auto;
+    color: var(--library-secondary);
+    font-size: 12px;
+}
+
+.notification-card__content > p {
+    margin: 10px 0 0;
+    color: var(--library-secondary);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.notification-card__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.notification-action {
+    min-height: 36px;
+    padding: 6px 11px;
+    border: 1px solid var(--library-border);
+    border-radius: 7px;
+    background: var(--library-surface);
+    color: var(--library-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.notification-action:hover:not(:disabled) {
+    border-color: var(--library-accent);
+    background: var(--library-surface-raised);
+}
+
+.notification-action:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.notification-card__actions .notification-delete {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-card__read-label {
+    color: var(--library-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notification-card__error {
+    flex-basis: 100%;
+    color: #842f24;
+    font-size: 12px;
+}
+
+.book-borrowed-state {
+    margin: 12px 0 0;
+    padding: 9px 12px;
+    border: 1px solid #d6e5dc;
+    border-radius: 8px;
+    background: #edf5f0;
+    color: #285d40;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.book-cover-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.76;
+}
+
 .notification-card-content {
     min-width: 0;
     flex: 1;
@@ -1967,6 +2104,12 @@ nav.library-management-pagination {
     .notification-card-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .notification-card__heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .student-profile-security .student-profile-action {

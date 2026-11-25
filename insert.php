@@ -63,8 +63,12 @@ if ($cantBorrowWarning == 3) {
 
 
     // Check if the student has already borrowed the book
-    $borrowedBookCheckStmt = $conn->prepare("SELECT COUNT(*) FROM borrowedbook WHERE bookID = ? AND studentID = ?");
-    $borrowedBookCheckStmt->bind_param("ss", $bookIDD, $sid); // "ss" for string, string
+    $borrowedBookCheckStmt = $conn->prepare(
+        "SELECT
+            (SELECT COUNT(*) FROM borrowedbook WHERE bookID = ? AND studentID = ?) +
+            (SELECT COUNT(*) FROM overduebook WHERE bookID = ? AND studentID = ?)"
+    );
+    $borrowedBookCheckStmt->bind_param("ssss", $bookIDD, $sid, $bookIDD, $sid);
     $borrowedBookCheckStmt->execute();
     $borrowedBookCheckStmt->bind_result($bookAlreadyBorrowed);
     $borrowedBookCheckStmt->fetch();
@@ -150,4 +154,3 @@ if ($cantBorrowWarning == 3) {
 }
 
 $conn->close();
-

@@ -1,45 +1,51 @@
 <?php
 
 session_start();
-	require 'dbconn.php';
-			$response = array();
+header('Content-Type: application/json; charset=utf-8');
 
-
-if ($conn->connect_error) {
-    echo json_encode(['error' => 'Database connection failed']);
+if (!isset($_SESSION['studentID'])) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Sign in as a student to manage notifications.']);
     exit;
 }
-header('Content-Type: application/json');
-// require_once 'dbconn.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['id'])) {
-        $notificationID = intval($_POST['id']); // Sanitize input
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    echo json_encode(['error' => 'Use POST to delete a notification.']);
+    exit;
+}
 
-        // Initialize database connection
-        $config = new Config();
-        $conn = $config->conn;
+$notificationID = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if (!$notificationID || $notificationID < 1) {
+    http_response_code(400);
+    echo json_encode(['error' => 'A valid notification ID is required.']);
+    exit;
+}
 
-        // Prepare and execute delete query
-        $stmt = $conn->prepare('DELETE FROM notification WHERE notificationID = ?');
-        if (!$stmt) {
-            echo json_encode(['success' => false, 'message' => 'SQL preparation failed: ' . $conn->error]);
-            exit;
-        }
+require_once __DIR__ . '/dbconn.php';
 
-        $stmt->bind_param('i', $notificationID);
+try {
+    $studentID = (string) $_SESSION['studentID'];
+    $statement = $config->conn->prepare(
+        'DELETE FROM notification WHERE notificationID = ? AND studentID = ?'
+    );
+    $statement->bind_param('is', $notificationID, $studentID);
+    $statement->execute();
+    $deleted = $statement->affected_rows;
+    $statement->close();
 
-        if ($stmt->execute()) {
-            echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Execution failed: ' . $stmt->error]);
-        }
-
-        $stmt->close();
-        $conn->close();
-    } else {
-        echo json_encode(['success' => false, 'message' => 'ID not provided.']);
+    if ($deleted === 0) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'error' => 'Notification was not found.']);
+        exit;
     }
-} else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
+
+    echo json_encode(['success' => true]);
+} catch (mysqli_sql_exception $exception) {
+    error_log($exception->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Unable to delete notification.']);
+} finally {
+    $config->conn->close();
 }
