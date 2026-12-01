@@ -373,6 +373,49 @@
             : 'bi bi-arrow-down-square';
     });
 
+    var borrowedModalPositions = new WeakMap();
+
+    document.addEventListener('show.bs.modal', function (event) {
+        var modal = event.target;
+        if (!(modal instanceof HTMLElement) || !modal.matches('.borrowed-books-page .modal')) {
+            return;
+        }
+
+        var parent = modal.parentNode;
+        if (!parent) {
+            return;
+        }
+
+        borrowedModalPositions.set(modal, {
+            parent: parent,
+            nextSibling: modal.nextSibling
+        });
+        document.body.appendChild(modal);
+    }, true);
+
+    document.addEventListener('hidden.bs.modal', function (event) {
+        var modal = event.target;
+        if (!(modal instanceof HTMLElement)) {
+            return;
+        }
+
+        var position = borrowedModalPositions.get(modal);
+        if (!position) {
+            return;
+        }
+        borrowedModalPositions.delete(modal);
+
+        if (position.parent.isConnected) {
+            var nextSibling = position.nextSibling &&
+                position.nextSibling.parentNode === position.parent
+                ? position.nextSibling
+                : null;
+            position.parent.insertBefore(modal, nextSibling);
+        } else {
+            modal.remove();
+        }
+    }, true);
+
     $(document).on('click', '.book-cover-button', function () {
         var dialog = document.getElementById('book-cover-dialog');
         var cover = this.querySelector('img');

@@ -13,8 +13,8 @@ var bookCardInfo5 = function() {
         <img src="${book.image}" alt="Cover of ${book.title}">
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
       </div>

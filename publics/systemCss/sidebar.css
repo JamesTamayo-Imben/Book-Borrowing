@@ -1,6 +1,6 @@
 :root{
-    --primary-color: #02BD52;
-    --forhighlight: #1BF640;
+    --library-accent: #157a45;
+    --primary-color: var(--library-accent);
     --fortext: #FCFCFC;
     --second-color: #161618;
 }
@@ -10,11 +10,11 @@
 #3D3D3F
 */
 
-.h-light{
-    color: var(--forhighlight);
-}
 .prime-color{
     background-color: var(--primary-color);
+}
+.library-accent-text{
+    color: var(--library-accent);
 }
 .second-color{
     background-color: var(--second-color);

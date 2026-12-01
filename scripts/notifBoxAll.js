@@ -31,7 +31,7 @@ $(document).ready(function () {
 
         return `
             <article class="notification-card${isRead ? ' is-read' : ' is-unread'}" data-notification-id="${id}" style="--notification-color:${color}">
-                <div class="notification-card__indicator" aria-hidden="true"></div>
+                <div aria-hidden="true"></div>
                 <div class="notification-card__content">
                     <div class="notification-card__heading">
                         <h3>${type}</h3>

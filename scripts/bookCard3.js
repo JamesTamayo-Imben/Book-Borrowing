@@ -10,14 +10,16 @@ var bookCardInfo3 = function() {
   <div class="basta-card col-8 p-3 ps-4 d-flex justify-content-center align-items-center" id="borrow-this-${book.bookID}">
     <div class="row">
       <div class="col-4 p-4 d-flex align-items-center">
-        <img src="${book.image}" alt="Cover of ${book.title}">
-      </div>
-      <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
-        <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
-        <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
-      </div>
+    <button class="book-cover-button" type="button" aria-label="View cover of ${book.title}">
+      <img src="${book.image}" alt="Cover of ${book.title}">
+    </button>
+  </div>
+  <div class="col-8 p-2 ps-3 pt-4 borrow-card">
+    <h4 class="library-accent-text mb-3">${book.title}</h4>
+    <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
+    <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
+    <p class="text-multiline-ellipsis">Description: <br> ${book.description || "No description available."}</p>
+  </div>
     </div>
 
     <div class="labas-hover text-dark">

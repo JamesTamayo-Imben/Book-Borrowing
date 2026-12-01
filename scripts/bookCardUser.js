@@ -73,8 +73,8 @@ var bookCardInfo1 = function() {
         <button class="book-cover-button" type="button"><img src="${book.image}" alt="Cover of ${book.title}"></button>
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <h6>Available copies: <strong>${Number(book.availableStock) || 0}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
@@ -87,7 +87,7 @@ var bookCardInfo1 = function() {
         
         <div class="row mb-1">
           <div class="col-md-12">
-          <h5>ID: <span class="h5" style="color: #02BD52">${book.bookID}</span></h5>
+          <h5>ID: <span class="h5" style="color: var(--library-accent)">${book.bookID}</span></h5>
             <input type="hidden" name="bookIDD-${book.bookID}" id="bookIDD-${book.bookID}" value="${book.bookID}">
          <!-- <div>
           Stock: <span style="
@@ -175,8 +175,8 @@ var bookCardInfo2 = function() {
         <button class="book-cover-button" type="button"><img src="${book.image}" alt="Cover of ${book.title}"></button>
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <h6>Available copies: <strong>${Number(book.availableStock) || 0}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
@@ -189,7 +189,7 @@ var bookCardInfo2 = function() {
         
         <div class="row mb-1">
           <div class="col-md-12">
-          <h5>ID: <span class="h5" style="color: #02BD52">${book.bookID}</span></h5>
+          <h5>ID: <span class="h5" style="color: var(--library-accent)">${book.bookID}</span></h5>
             <input type="hidden" name="bookIDD-${book.bookID}" id="bookIDD-${book.bookID}" value="${book.bookID}">
           <!--<div>
           Stock: <span style="
@@ -274,8 +274,8 @@ var bookCardInfo3 = function() {
         <button class="book-cover-button" type="button"><img src="${book.image}" alt="Cover of ${book.title}"></button>
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <h6>Available copies: <strong>${Number(book.availableStock) || 0}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
@@ -288,7 +288,7 @@ var bookCardInfo3 = function() {
         
         <div class="row">
           <div class="col-md-12">
-          <h5>ID: <span class="h5" style="color: #02BD52">${book.bookID}</span></h5>
+          <h5>ID: <span class="h5" style="color: var(--library-accent)">${book.bookID}</span></h5>
             <input type="hidden" name="bookIDD-${book.bookID}" id="bookIDD-${book.bookID}" value="${book.bookID}">
          <!--<div>
           Stock: <span style="
@@ -382,8 +382,8 @@ var bookCardInfo4 = function() {
         <button class="book-cover-button" type="button"><img src="${book.image}" alt="Cover of ${book.title}"></button>
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <h6>Available copies: <strong>${Number(book.availableStock) || 0}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
@@ -396,7 +396,7 @@ var bookCardInfo4 = function() {
         
         <div class="row">
           <div class="col-md-12">
-          <h5>ID: <span class="h5" style="color: #02BD52">${book.bookID}</span></h5>
+          <h5>ID: <span class="h5" style="color: var(--library-accent)">${book.bookID}</span></h5>
             <input type="hidden" name="bookIDD-${book.bookID}" id="bookIDD-${book.bookID}" value="${book.bookID}">
          <!-- <div>
           Stock: <span style="
@@ -483,8 +483,8 @@ var bookCardInfo5 = function() {
         <button class="book-cover-button" type="button"><img src="${book.image}" alt="Cover of ${book.title}"></button>
       </div>
       <div class="col-8 p-2 ps-3 pt-4 borrow-card">
-        <h4 class="h-light mb-3">${book.title}</h4>
-        <h6>Author: <span class="h-light h6 mb-3">${book.author}</span></h6>
+        <h4 class="library-accent-text mb-3">${book.title}</h4>
+        <h6>Author: <span class="library-accent-text h6 mb-3">${book.author}</span></h6>
         <h6>Publish Date: <strong>${book.publishedDate || "N/A"}</strong></h6>
         <h6>Available copies: <strong>${Number(book.availableStock) || 0}</strong></h6>
         <p class="text-multiline-ellipsis" style="max-width: 290px;">Description: <br> ${book.description || "No description available."}</p>
@@ -497,7 +497,7 @@ var bookCardInfo5 = function() {
         
         <div class="row">
           <div class="col-md-12">
-          <h5>ID: <span class="h5" style="color: #02BD52">${book.bookID}</span></h5>
+          <h5>ID: <span class="h5" style="color: var(--library-accent)">${book.bookID}</span></h5>
             <input type="hidden" name="bookIDD-${book.bookID}" id="bookIDD-${book.bookID}" value="${book.bookID}">
          <!-- <div>
           Stock: <span style="

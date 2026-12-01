@@ -58,11 +58,11 @@ var returnUpdate1 = function () {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p>
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
@@ -298,11 +298,11 @@ var returnUpdate2 = function() {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p> <!-- Display borrowed date -->
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
@@ -419,11 +419,11 @@ var returnUpdate3 = function() {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p> <!-- Display borrowed date -->
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
@@ -540,11 +540,11 @@ var returnUpdate4 = function() {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p> <!-- Display borrowed date -->
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
@@ -661,11 +661,11 @@ var returnUpdate5 = function() {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p> <!-- Display borrowed date -->
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
@@ -782,11 +782,11 @@ var returnUpdate6 = function() {
                         <button class="book-cover-button borrowed-book-cover" type="button" aria-label="View book cover"><img src="${update.image}" alt=""></button>
                     </div>
                     <div class="book-info col-lg-8 pb-3">
-                        <h3 class="mb-3 h-light">${update.title}</h3>
+                        <h3 class="mb-3 library-accent-text">${update.title}</h3>
                         <p class="mb-1 for-text">Author: <strong>${update.author}</strong></p>
                         <p class="mb-1 for-text">ID: <span style="color: #8b8c8f;font-weight: 600">${update.bookID}</span></p>
                         <p class="mb-1 for-text">Borrowed: <i style="color: #8b8c8f;font-weight: 500">${update.borrowedDate}</i></p> <!-- Display borrowed date -->
-                        <p class="mb-3 for-text">Due date: <i class="h-light">${update.returnDate}</i></p>
+                        <p class="mb-3 for-text">Due date: <i class="library-accent-text">${update.returnDate}</i></p>
                         <button type="button" class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#exampleModal-${update.bookID}">Extend</button>
 
                         <!-- Modal -->
